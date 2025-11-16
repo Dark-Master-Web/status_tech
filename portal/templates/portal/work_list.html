@@ -1,0 +1,144 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Список работ - Status_Tech{% endblock %}
+
+{% block content %}
+<!-- Хлебные крошки -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">🏠 Главная</a></li>
+        <li class="breadcrumb-item active">🛠️ Все работы</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">🛠️ Список работ</h1>
+        <p class="text-muted mb-0">Все работы по технике</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+            ← Назад в дашборд
+        </a>
+        {% if user.role == 'mechanic' or user.role == 'electrician' or user.role == 'manager' %}
+        <a href="{% url 'work_create' %}" class="btn btn-primary">
+            ➕ Создать работу
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Фильтры -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <label for="status_filter" class="form-label">Фильтр по статусу:</label>
+                <select name="status" id="status_filter" class="form-select" onchange="this.form.submit()">
+                    <option value="">Все статусы</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Необходимые работы</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Выполненные работы</option>
+                    <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>В архиве</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Всего работ: <strong>{{ works.count }}</strong></span>
+                    <a href="{% url 'work_list' %}" class="btn btn-outline-secondary btn-sm">Сбросить фильтры</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Список работ -->
+<div class="card">
+    <div class="card-header bg-light">
+        <h5 class="card-title mb-0">
+            📋 Работы
+            {% if status_filter %}
+                <span class="badge bg-primary">{{ works.count }}</span>
+            {% endif %}
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if works %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Название работы</th>
+                        <th>Техника</th>
+                        <th>Категория</th>
+                        <th>Статус</th>
+                        <th>Дата создания</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for work in works %}
+                    <tr>
+                        <td>
+                            <strong>{{ work.title }}</strong>
+                            {% if work.description %}
+                            <br>
+                            <small class="text-muted">{{ work.description|truncatewords:10 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'vehicle_detail' work.vehicle.id %}" class="text-decoration-none">
+                                {{ work.vehicle.name }}
+                            </a>
+                            <br>
+                            <small class="text-muted">{{ work.vehicle.polygon.name }}</small>
+                        </td>
+                        <td>{{ work.work_category.name }}</td>
+                        <td>
+                            <span class="badge
+                                {% if work.status == 'pending' %}bg-warning text-dark
+                                {% elif work.status == 'completed' %}bg-success
+                                {% else %}bg-secondary{% endif %}">
+                                {{ work.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <small>{{ work.created_at|date:"d.m.Y H:i" }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'vehicle_detail' work.vehicle.id %}"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if user.role == 'mechanic' or user.role == 'electrician' or user.role == 'manager' %}
+                                    {% if work.status == 'pending' %}
+                                    <a href="{% url 'complete_work' work.id %}"
+                                       class="btn btn-outline-success">
+                                        <i class="bi bi-check-lg"></i>
+                                    </a>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-4 text-muted"></i>
+            <h4 class="mt-3 text-muted">Работы не найдены</h4>
+            <p class="text-muted">
+                {% if status_filter %}
+                    Нет работ с выбранным статусом.
+                {% else %}
+                    Работы еще не созданы.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

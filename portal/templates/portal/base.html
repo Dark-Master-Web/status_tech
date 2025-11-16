@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Status_Tech - Учет грузовой техники{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Кастомные CSS стили -->
+    {% load static %}
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'index' %}">
+                🚛 Status_Tech
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if user.is_authenticated and user.is_approved %}
+                        <!-- Навигация для одобренных пользователей -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">📊 Дашборд</a>
+                        </li>
+
+                        <!-- Меню быстрого доступа -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                🚀 Быстрый доступ
+                            </a>
+                            <ul class="dropdown-menu">
+                                <!-- ЗАМЕНИЛИ vehicle_list на index - выбор полигона -->
+                                <li><a class="dropdown-item" href="{% url 'index' %}">🚛 Вся техника</a></li>
+
+                                {% if user.role == 'DRIVER' or user.role == 'MECHANIC' or user.role == 'ELECTRICIAN' or user.role == 'MANAGER' %}
+                                    <li><a class="dropdown-item" href="{% url 'battery_list' %}">🔋 Учет АКБ</a></li>
+                                {% endif %}
+
+                                {% if user.role == 'MECHANIC' or user.role == 'ELECTRICIAN' or user.role == 'MANAGER' %}
+                                    <li><a class="dropdown-item" href="{% url 'work_list' %}">🛠️ Работы</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'work_create' %}">➕ Создать работу</a></li>
+                                {% endif %}
+
+                                {% if user.role == 'ELECTRICIAN' or user.role == 'MANAGER' %}
+                                    <li><a class="dropdown-item" href="{% url 'add_battery' %}">➕ Добавить АКБ</a></li>
+                                {% endif %}
+
+                                {% if user.role == 'MANAGER' %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{% url 'admin_approval_requests' %}">👥 Управление заявками</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'admin:index' %}">⚙️ Админ-панель</a></li>
+                                {% endif %}
+
+                                <li><hr class="dropdown-divider"></li>
+                                <!-- Полигоны доступны всем авторизованным -->
+                                {% for polygon in request.polygons %}
+                                <li><a class="dropdown-item" href="{% url 'polygon_detail' polygon.id %}">📍 {{ polygon.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+
+                        <!-- Дополнительные пункты меню по ролям -->
+                        {% if user.role == 'MECHANIC' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'work_list' %}">🔧 Работы</a>
+                        </li>
+                        {% endif %}
+
+                        {% if user.role == 'ELECTRICIAN' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'battery_list' %}">⚡ Управление АКБ</a>
+                        </li>
+                        {% endif %}
+
+                    {% elif user.is_authenticated and not user.is_approved %}
+                        <!-- Навигация для неодобренных пользователей -->
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" href="{% url 'pending_approval' %}">
+                                ⏳ Ожидание подтверждения
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <div class="navbar-nav ms-auto">
+                    <span class="navbar-text text-light">
+                        {% if user.is_authenticated %}
+                            {% if user.is_approved %}
+                                👤 {{ user.username }}
+                                <span class="badge
+                                    {% if user.role == 'DRIVER' %}bg-secondary
+                                    {% elif user.role == 'MECHANIC' %}bg-info
+                                    {% elif user.role == 'ELECTRICIAN' %}bg-warning
+                                    {% elif user.role == 'MANAGER' %}bg-danger
+                                    {% else %}bg-dark{% endif %}">
+                                    {{ user.get_role_display }}
+                                </span>
+                            {% else %}
+                                👤 {{ user.username }} <span class="badge bg-warning">На рассмотрении</span>
+                            {% endif %}
+                            | <a href="{% url 'logout' %}" class="text-light text-decoration-underline">Выйти</a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="text-light text-decoration-underline me-3">Вход</a>
+                            <a href="{% url 'register' %}" class="text-light text-decoration-underline">Регистрация</a>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Уведомления -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Основной контент -->
+    <main class="container mt-4 fade-in">
+        {% block content %}
+        <!-- Содержимое страниц будет здесь -->
+        {% endblock %}
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 Status_Tech. Система учета грузовой техники.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Дополнительные скрипты -->
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

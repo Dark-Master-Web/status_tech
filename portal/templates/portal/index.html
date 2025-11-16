@@ -1,0 +1,139 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Status_Tech - Главная страница{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="text-center mb-4">Выберите полигон</h1>
+            
+            <!-- Блок с приветствием для авторизованных пользователей -->
+            {% if user.is_authenticated and user.is_approved %}
+            <div class="alert alert-info d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="alert-heading mb-2">👋 Добро пожаловать, {{ user.username }}!</h5>
+                    <p class="mb-0">Ваша роль: <strong>{{ user.get_role_display }}</strong></p>
+                </div>
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                    📊 Перейти в панель управления
+                </a>
+            </div>
+            {% elif user.is_authenticated and not user.is_approved %}
+            <div class="alert alert-warning text-center">
+                <h5 class="alert-heading">⏳ Ожидание подтверждения</h5>
+                <p class="mb-0">Ваш аккаунт ожидает подтверждения администратором.</p>
+            </div>
+            {% else %}
+            <div class="alert alert-light text-center border">
+                <h5 class="alert-heading">🔐 Требуется авторизация</h5>
+                <p class="mb-3">Для доступа к полному функционалу системы необходимо войти или зарегистрироваться.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'login' %}" class="btn btn-primary">Войти</a>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary">Регистрация</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="row">
+                {% for polygon in polygons %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">📍 {{ polygon.name }}</h5>
+                            <p class="card-text text-muted">{{ polygon.description|default:"Описание отсутствует" }}</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'polygon_detail' polygon.id %}" class="btn btn-primary w-100">
+                                Выбрать полигон
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-warning text-center">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Нет доступных полигонов
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Дополнительные быстрые действия для авторизованных пользователей -->
+            {% if user.is_authenticated and user.is_approved %}
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h3 class="text-center mb-4">🚀 Быстрый доступ</h3>
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-battery-charging display-4 text-primary mb-3"></i>
+                            <h5 class="card-title">Учет АКБ</h5>
+                            <p class="card-text">Просмотр и управление аккумуляторами</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'battery_list' %}" class="btn btn-outline-primary w-100">
+                                Перейти к АКБ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {% if user.role == 'mechanic' or user.role == 'electrician' or user.role == 'manager' %}
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-tools display-4 text-success mb-3"></i>
+                            <h5 class="card-title">Работы</h5>
+                            <p class="card-text">Управление работами и задачами</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'work_list' %}" class="btn btn-outline-success w-100">
+                                Смотреть работы
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if user.role == 'manager' %}
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-people display-4 text-warning mb-3"></i>
+                            <h5 class="card-title">Заявки</h5>
+                            <p class="card-text">Управление заявками на регистрацию</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'admin_approval_requests' %}" class="btn btn-outline-warning w-100">
+                                Управление
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-speedometer2 display-4 text-info mb-3"></i>
+                            <h5 class="card-title">Дашборд</h5>
+                            <p class="card-text">Общая статистика и аналитика</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-info w-100">
+                                Открыть дашборд
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

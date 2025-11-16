@@ -1,0 +1,132 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}{{ polygon.name }} - Выбор типа техники{% endblock %}
+
+{% block content %}
+<!-- Хлебные крошки -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">🏠 Главная</a></li>
+        <li class="breadcrumb-item active">📍 {{ polygon.name }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">📍 {{ polygon.name }}</h1>
+        {% if polygon.description %}
+        <p class="text-muted mb-0">{{ polygon.description }}</p>
+        {% endif %}
+    </div>
+    <a href="{% url 'index' %}" class="btn btn-outline-primary">
+        ← Назад к полигонам
+    </a>
+</div>
+
+<h2 class="h4 mb-4">🚛 Выберите тип техники</h2>
+
+<div class="row">
+    {% for item in vehicle_types_with_count %}
+    <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+        <div class="card vehicle-type-card h-100 shadow-sm"
+             onclick="window.location.href='{% url 'vehicle_list' polygon.id item.type.id %}'"
+             style="cursor: pointer; transition: transform 0.2s; border-radius: 10px;">
+            <div class="card-body text-center">
+                <!-- Иконка в зависимости от типа техники -->
+                <div class="mb-3">
+                    {% if "бульдозер" in item.type.name.lower %}
+                        <i class="bi bi-tractor display-4 text-primary"></i>
+                    {% elif "погрузчик" in item.type.name.lower %}
+                        <i class="bi bi-front display-4 text-success"></i>
+                    {% elif "белаз" in item.type.name.lower %}
+                        <i class="bi bi-truck display-4 text-warning"></i>
+                    {% elif "груз" in item.type.name.lower %}
+                        <i class="bi bi-truck-flatbed display-4 text-info"></i>
+                    {% elif "легков" in item.type.name.lower %}
+                        <i class="bi bi-car-front display-4 text-secondary"></i>
+                    {% else %}
+                        <i class="bi bi-gear display-4 text-dark"></i>
+                    {% endif %}
+                </div>
+
+                <h5 class="card-title">{{ item.type.name }}</h5>
+
+                <div class="mb-3">
+                    <span class="badge {% if item.count > 0 %}bg-primary{% else %}bg-secondary{% endif %} fs-6">
+                        Техники: {{ item.count }}
+                    </span>
+                </div>
+
+                {% if item.type.description %}
+                <p class="card-text text-muted small">{{ item.type.description|truncatewords:15 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="card-footer bg-transparent text-center">
+                <div class="d-grid">
+                    <button class="btn btn-outline-primary btn-sm">
+                        Выбрать <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center py-5" role="alert">
+            <i class="bi bi-info-circle display-4 text-info mb-3"></i>
+            <h4 class="alert-heading">Типы техники не найдены</h4>
+            <p class="mb-0">На полигоне "{{ polygon.name }}" нет зарегистрированных типов техники.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Дополнительные действия -->
+{% if user.is_authenticated and user.is_approved %}
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card border-0 bg-light">
+            <div class="card-body text-center py-4">
+                <h5 class="card-title mb-3">🚀 Быстрые действия</h5>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{% url 'battery_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-battery-charging"></i> Все АКБ
+                    </a>
+                    <a href="{% url 'work_list' %}" class="btn btn-outline-success">
+                        <i class="bi bi-tools"></i> Все работы
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-info">
+                        <i class="bi bi-speedometer2"></i> Дашборд
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Анимация при наведении на карточки
+    const cards = document.querySelectorAll('.vehicle-type-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+
+<style>
+.vehicle-type-card:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+}
+</style>
+{% endblock %}

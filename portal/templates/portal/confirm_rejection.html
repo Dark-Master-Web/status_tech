@@ -1,0 +1,133 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Отклонение заявки - Status_Tech{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirmation-container {
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        background: white;
+        text-align: center;
+    }
+    .confirmation-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        color: #dc3545;
+    }
+    .user-info-card {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 25px 0;
+        text-align: left;
+    }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .info-row:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="confirmation-container">
+        <!-- Иконка и заголовок -->
+        <div class="confirmation-icon">❌</div>
+        <h2 class="mb-3">Отклонение заявки</h2>
+
+        <!-- Основное сообщение -->
+        <div class="alert alert-danger" role="alert">
+            <h5 class="alert-heading">Вы отклоняете заявку на регистрацию</h5>
+            <p class="mb-0">
+                После отклонения аккаунт пользователя будет деактивирован.
+            </p>
+        </div>
+
+        <!-- Информация о пользователе -->
+        <div class="user-info-card">
+            <h5 class="mb-3"><i class="bi bi-person"></i> Информация о пользователе</h5>
+
+            <div class="info-row">
+                <strong>Имя пользователя:</strong>
+                <span>{{ user.username }}</span>
+            </div>
+
+            <div class="info-row">
+                <strong>Email:</strong>
+                <span>{{ user.email|default:"не указан" }}</span>
+            </div>
+
+            <div class="info-row">
+                <strong>Телефон:</strong>
+                <span>{{ user.phone|default:"не указан" }}</span>
+            </div>
+
+            <div class="info-row">
+                <strong>Дата регистрации:</strong>
+                <span>{{ user.date_joined|date:"d.m.Y H:i" }}</span>
+            </div>
+
+            <div class="info-row">
+                <strong>Запрошенная роль:</strong>
+                <span class="badge
+                    {% if reg_request.requested_role == 'driver' %}bg-secondary
+                    {% elif reg_request.requested_role == 'mechanic' %}bg-info
+                    {% elif reg_request.requested_role == 'electrician' %}bg-warning
+                    {% elif reg_request.requested_role == 'manager' %}bg-danger
+                    {% else %}bg-dark{% endif %}">
+                    {{ reg_request.get_requested_role_display }}
+                </span>
+            </div>
+
+            {% if user.first_name or user.last_name %}
+            <div class="info-row">
+                <strong>ФИО:</strong>
+                <span>{{ user.first_name }} {{ user.last_name }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Предупреждение -->
+        <div class="alert alert-warning" role="alert">
+            <h6><i class="bi bi-exclamation-triangle"></i> Внимание!</h6>
+            <p class="mb-0">
+                После отклонения заявки аккаунт пользователя будет деактивирован и он не сможет войти в систему.
+                Это действие нельзя отменить.
+            </p>
+        </div>
+
+        <!-- Форма отклонения -->
+        <form method="post">
+            {% csrf_token %}
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                <button type="submit" class="btn btn-danger btn-lg me-md-2">
+                    <i class="bi bi-x-circle"></i> Да, отклонить заявку
+                </button>
+                <a href="{% url 'admin_approval_requests' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left"></i> Вернуться назад
+                </a>
+            </div>
+        </form>
+
+        <!-- Дополнительная информация -->
+        <div class="mt-4">
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i>
+                Пользователь увидит сообщение об отклонении заявки при следующей попытке входа.
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}

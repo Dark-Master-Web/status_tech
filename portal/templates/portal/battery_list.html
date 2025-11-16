@@ -1,0 +1,229 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Учет АКБ{% if current_polygon %} - {{ current_polygon.name }}{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Хлебные крошки -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        {% if current_polygon %}
+        <li class="breadcrumb-item"><a href="{% url 'polygon_detail' current_polygon.id %}">{{ current_polygon.name }}</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active">Учет АКБ</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>🔋 Учет аккумуляторных батарей</h1>
+    <a href="{% url 'admin:portal_battery_add' %}" class="btn btn-primary" target="_blank">➕ Добавить АКБ</a>
+</div>
+
+<!-- Фильтр по полигонам -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Фильтр по полигонам</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="list-group">
+                    <a href="{% url 'battery_list' %}" class="list-group-item list-group-item-action {% if not current_polygon %}active{% endif %}">
+                        Все полигоны
+                    </a>
+                    {% for polygon in polygons %}
+                    <a href="{% url 'battery_list_by_polygon' polygon.id %}" class="list-group-item list-group-item-action {% if current_polygon and current_polygon.id == polygon.id %}active{% endif %}">
+    {{ polygon.name }}
+</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- АКБ на технике -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">🚛 АКБ на технике ({{ batteries_on_vehicles|length }})</h5>
+    </div>
+    <div class="card-body">
+        {% if batteries_on_vehicles %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Серийный номер</th>
+                        <th>Параметры</th>
+                        <th>Состояние</th>
+                        <th>Техника</th>
+                        <th>Полигон</th>
+                        <th>Дата установки</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for battery in batteries_on_vehicles %}
+                    <tr>
+                        <td><strong>{{ battery.serial_number }}</strong></td>
+                        <td>{{ battery.parameters }}</td>
+                        <td>
+                            <span class="badge {% if battery.condition == 'new' %}bg-success{% elif battery.condition == 'good' %}bg-primary{% elif battery.condition == 'normal' %}bg-info{% elif battery.condition == 'weak' %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ battery.get_condition_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if battery.vehicle %}
+                            <a href="{% url 'vehicle_detail' battery.vehicle.id %}">{{ battery.vehicle.name }}</a>
+                            {% else %}
+                            <span class="text-muted">Не указана</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if battery.vehicle and battery.vehicle.polygon %}
+                            {{ battery.vehicle.polygon.name }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if battery.installation_date %}
+                            {{ battery.installation_date|date:"d.m.Y" }}
+                            {% else %}
+                            <span class="text-muted">Не указана</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'admin:portal_battery_change' battery.id %}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                Редактировать
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Нет АКБ установленных на технике</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- АКБ на складе -->
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0">🏪 АКБ на складе ({{ batteries_in_storage|length }})</h5>
+    </div>
+    <div class="card-body">
+        {% if batteries_in_storage %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Серийный номер</th>
+                        <th>Параметры</th>
+                        <th>Состояние</th>
+                        <th>Дата покупки</th>
+                        <th>Примечания</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for battery in batteries_in_storage %}
+                    <tr>
+                        <td><strong>{{ battery.serial_number }}</strong></td>
+                        <td>{{ battery.parameters }}</td>
+                        <td>
+                            <span class="badge {% if battery.condition == 'new' %}bg-success{% elif battery.condition == 'good' %}bg-primary{% elif battery.condition == 'normal' %}bg-info{% elif battery.condition == 'weak' %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ battery.get_condition_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if battery.purchase_date %}
+                            {{ battery.purchase_date|date:"d.m.Y" }}
+                            {% else %}
+                            <span class="text-muted">Не указана</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if battery.notes %}
+                            <small>{{ battery.notes|truncatechars:50 }}</small>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'admin:portal_battery_change' battery.id %}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                Редактировать
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Нет АКБ на складе</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- АКБ на хранении (привязаны к технике) -->
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0">📦 АКБ на хранении (привязаны к технике) ({{ batteries_linked|length }})</h5>
+    </div>
+    <div class="card-body">
+        {% if batteries_linked %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Серийный номер</th>
+                        <th>Параметры</th>
+                        <th>Состояние</th>
+                        <th>Привязан к технике</th>
+                        <th>Полигон</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for battery in batteries_linked %}
+                    <tr>
+                        <td><strong>{{ battery.serial_number }}</strong></td>
+                        <td>{{ battery.parameters }}</td>
+                        <td>
+                            <span class="badge {% if battery.condition == 'new' %}bg-success{% elif battery.condition == 'good' %}bg-primary{% elif battery.condition == 'normal' %}bg-info{% elif battery.condition == 'weak' %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ battery.get_condition_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if battery.vehicle %}
+                            <a href="{% url 'vehicle_detail' battery.vehicle.id %}">{{ battery.vehicle.name }}</a>
+                            {% else %}
+                            <span class="text-muted">Не указана</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if battery.vehicle and battery.vehicle.polygon %}
+                            {{ battery.vehicle.polygon.name }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'admin:portal_battery_change' battery.id %}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                Редактировать
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Нет АКБ на хранении</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Status_Tech</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        .auth-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            background: white;
+        }
+        .form-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .role-info {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 5px 5px 0;
+        }
+        .role-description {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="auth-container">
+            <!-- Заголовок -->
+            <div class="text-center mb-4">
+                <div class="form-icon">🚛</div>
+                <h2>Регистрация в Status_Tech</h2>
+                <p class="text-muted">Создайте учетную запись для доступа к системе</p>
+            </div>
+
+            <!-- Информация о процессе регистрации -->
+            <div class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle"></i>
+                <strong>Важно:</strong> После регистрации ваша заявка будет отправлена на подтверждение администратору.
+            </div>
+
+            <!-- Описания ролей -->
+            <div class="role-info">
+                <h6><i class="bi bi-person-badge"></i> Выбор роли:</h6>
+                <div class="role-description">
+                    <strong>Водитель</strong> - просмотр техники и статусов<br>
+                    <strong>Механик</strong> - создание механических работ + заявки на электрические<br>
+                    <strong>Электрик</strong> - управление электрическими работами + управление АКБ<br>
+                    <strong>Менеджер</strong> - полные права доступа
+                </div>
+            </div>
+
+            <!-- Форма регистрации -->
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <!-- Вывод общих ошибок формы -->
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Поле имени пользователя -->
+                <div class="mb-3">
+                    <label for="{{ form.username.id_for_label }}" class="form-label">
+                        <i class="bi bi-person"></i> {{ form.username.label }}
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <div class="text-danger small">
+                        {% for error in form.username.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if form.username.help_text %}
+                    <div class="form-text">{{ form.username.help_text }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Поле email -->
+                <div class="mb-3">
+                    <label for="{{ form.email.id_for_label }}" class="form-label">
+                        <i class="bi bi-envelope"></i> {{ form.email.label }}
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <div class="text-danger small">
+                        {% for error in form.email.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Поле телефона -->
+                <div class="mb-3">
+                    <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                        <i class="bi bi-telephone"></i> {{ form.phone_number.label }}
+                    </label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                    <div class="text-danger small">
+                        {% for error in form.phone_number.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Поле выбора роли -->
+                <div class="mb-3">
+                    <label for="{{ form.role.id_for_label }}" class="form-label">
+                        <i class="bi bi-person-gear"></i> {{ form.role.label }}
+                    </label>
+                    {{ form.role }}
+                    {% if form.role.errors %}
+                    <div class="text-danger small">
+                        {% for error in form.role.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if form.role.help_text %}
+                    <div class="form-text">{{ form.role.help_text }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Поле пароля -->
+                <div class="mb-3">
+                    <label for="{{ form.password1.id_for_label }}" class="form-label">
+                        <i class="bi bi-lock"></i> {{ form.password1.label }}
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                    <div class="text-danger small">
+                        {% for error in form.password1.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Поле подтверждения пароля -->
+                <div class="mb-4">
+                    <label for="{{ form.password2.id_for_label }}" class="form-label">
+                        <i class="bi bi-lock-fill"></i> {{ form.password2.label }}
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                    <div class="text-danger small">
+                        {% for error in form.password2.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Кнопка отправки -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-person-plus"></i> Зарегистрироваться
+                    </button>
+                </div>
+            </form>
+
+            <!-- Ссылка на вход -->
+            <div class="text-center mt-4">
+                <p class="text-muted">Уже есть аккаунт?
+                    <a href="{% url 'login' %}" class="text-decoration-none">Войдите здесь</a>
+                </p>
+            </div>
+
+            <!-- Ссылка на главную -->
+            <div class="text-center mt-2">
+                <a href="{% url 'index' %}" class="text-decoration-none">
+                    <i class="bi bi-arrow-left"></i> Вернуться на главную
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Добавляем классы Bootstrap к полям формы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Добавляем класс form-control ко всем полям ввода
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                if (!input.classList.contains('form-control') && !input.classList.contains('form-select')) {
+                    if (input.type === 'select' || input.tagName === 'SELECT') {
+                        input.classList.add('form-select');
+                    } else {
+                        input.classList.add('form-control');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

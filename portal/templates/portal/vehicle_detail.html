@@ -1,0 +1,411 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}{{ vehicle.name }} - Детали{% endblock %}
+
+{% block content %}
+<!-- Хлебные крошки -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'polygon_detail' vehicle.polygon.id %}">{{ vehicle.polygon.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vehicle_list' vehicle.polygon.id vehicle.vehicle_type.id %}">{{ vehicle.vehicle_type.name }}</a></li>
+        <li class="breadcrumb-item active">{{ vehicle.name }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <!-- Основная информация -->
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">{{ vehicle.name }}</h4>
+                    <span class="status-badge badge {% if vehicle.status == 'active' %}bg-success{% elif vehicle.status == 'repair' %}bg-warning text-dark{% elif vehicle.status == 'reserve' %}bg-info{% else %}bg-secondary{% endif %}">
+                        {{ vehicle.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Основная информация</h5>
+                        <p><strong>Тип техники:</strong> {{ vehicle.vehicle_type.name }}</p>
+                        <p><strong>Полигон:</strong> {{ vehicle.polygon.name }}</p>
+                        {% if vehicle.license_plate %}
+                        <p><strong>Бортовой номер:</strong> {{ vehicle.license_plate }}</p>
+                        {% endif %}
+                        <p><strong>Статус:</strong> {{ vehicle.get_status_display }}</p>
+                        <p><strong>Слотов АКБ:</strong> {{ vehicle.battery_slots }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Водители</h5>
+                        <p><strong>Дневная смена:</strong><br>
+                            {% if vehicle.day_driver %}
+                                {{ vehicle.day_driver.full_name }}<br>
+                                <small class="text-muted">{{ vehicle.day_driver.phone_number|default:"Телефон не указан" }}</small>
+                            {% else %}
+                                <span class="text-muted">Не назначен</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Ночная смена:</strong><br>
+                            {% if vehicle.night_driver %}
+                                {{ vehicle.night_driver.full_name }}<br>
+                                <small class="text-muted">{{ vehicle.night_driver.phone_number|default:"Телефон не указан" }}</small>
+                            {% else %}
+                                <span class="text-muted">Не назначен</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                {% if vehicle.description %}
+                <div class="mt-3">
+                    <h5>Описание</h5>
+                    <p class="text-muted">{{ vehicle.description }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Управление АКБ по слотам -->
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-battery"></i> Управление аккумуляторами ({{ vehicle.installed_batteries_count }}/{{ vehicle.battery_slots }})
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Слоты АКБ -->
+                <div class="mb-4">
+                    <strong>Слоты АКБ:</strong>
+                    <div class="row mt-3">
+                        {% for slot in battery_slots %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card {% if slot.battery %}border-success{% else %}border-warning{% endif %}">
+                                <div class="card-header {% if slot.battery %}bg-success text-white{% else %}bg-light{% endif %}">
+                                    <h6 class="mb-0">{{ slot.get_slot_number_display }}</h6>
+                                </div>
+                                <div class="card-body">
+                                    {% if slot.battery %}
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <strong>{{ slot.battery.serial_number }}</strong><br>
+                                                <small class="text-muted">
+                                                    {{ slot.battery.parameters }}<br>
+                                                    Состояние: {{ slot.battery.get_condition_display }}<br>
+                                                    Установлен: {{ slot.installed_at|date:"d.m.Y H:i"|default:"не указано" }}
+                                                </small>
+                                            </div>
+                                            <div class="btn-group ms-2">
+                                                <form method="post" action="{% url 'remove_battery_from_slot' vehicle.id slot.slot_number %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                            onclick="return confirm('Снять АКБ {{ slot.battery.serial_number }} с {{ slot.get_slot_number_display }}?')">
+                                                        <i class="bi bi-x-circle"></i> Снять
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <div class="text-center">
+                                            <span class="text-muted">Слот пуст</span>
+                                            <div class="mt-2">
+                                                <button type="button" class="btn btn-outline-success btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#installBatteryModal"
+                                                        data-slot-number="{{ slot.slot_number }}"
+                                                        data-slot-name="{{ slot.get_slot_number_display }}">
+                                                    <i class="bi bi-plus-circle"></i> Установить АКБ
+                                                </button>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <!-- Если слотов нет, показываем сообщение -->
+                        <div class="col-12">
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Слоты АКБ не созданы. Возможно, техника была создана до реализации системы слотов.
+                                <br>
+                                <small>Для создания слотов отредактируйте технику в админке или пересохраните её.</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Статистика по АКБ -->
+                <div class="alert alert-info">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <strong>{{ vehicle.installed_batteries_count }}</strong><br>
+                            <small>Установлено</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>{{ vehicle.empty_slots_count }}</strong><br>
+                            <small>Свободно</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>{{ vehicle.battery_slots }}</strong><br>
+                            <small>Всего слотов</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Необходимые работы -->
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-tools"></i> Необходимые работы ({{ pending_works|length }})</h5>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'add_work' vehicle.id %}" class="btn btn-sm btn-primary">➕ Добавить работу</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                {% if pending_works %}
+                <div class="list-group">
+                    {% for work in pending_works %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ work.title }}</h6>
+                                <p class="mb-1 text-muted">{{ work.description }}</p>
+                                <small class="text-muted">Категория: {{ work.work_category.name }}</small>
+                            </div>
+                            {% if user.is_authenticated %}
+                            <div class="btn-group ms-3" role="group">
+                                <a href="{% url 'complete_work' work.id %}" class="btn btn-success btn-sm" title="Отметить выполненной">
+                                    <i class="bi bi-check-lg"></i>
+                                </a>
+                                <a href="{% url 'update_work_status' work.id %}" class="btn btn-warning btn-sm" title="Изменить статус">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">Создана: {{ work.created_at|date:"d.m.Y H:i" }}</small>
+                        {% if work.created_by %}
+                        <small class="text-muted">Автор: {{ work.created_by.username }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Нет необходимых работ</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- История АКБ -->
+        {% if battery_history %}
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> История АКБ</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Серийный номер</th>
+                                <th>Параметры</th>
+                                <th>Состояние</th>
+                                <th>Статус</th>
+                                <th>Слот</th>
+                                <th>Период использования</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for battery in battery_history %}
+                            <tr>
+                                <td>{{ battery.serial_number }}</td>
+                                <td>{{ battery.parameters }}</td>
+                                <td>
+                                    <span class="badge {% if battery.condition == 'new' %}bg-success{% elif battery.condition == 'good' %}bg-primary{% elif battery.condition == 'normal' %}bg-info{% elif battery.condition == 'weak' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                        {{ battery.get_condition_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if battery.status == 'on_vehicle' %}bg-success{% elif battery.status == 'in_storage_linked' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                        {{ battery.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if battery.current_slot %}
+                                        {{ battery.current_slot.get_slot_number_display }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if battery.installation_date %}
+                                        {{ battery.installation_date|date:"d.m.Y" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                    {% if battery.status != 'on_vehicle' and battery.installation_date %}
+                                        - {{ battery.updated_at|date:"d.m.Y" }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Боковая панель -->
+    <div class="col-lg-4">
+        <!-- Выполненные работы -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Выполненные работы ({{ completed_works|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if completed_works %}
+                <div class="list-group list-group-flush">
+                    {% for work in completed_works|slice:":5" %}
+                    <div class="list-group-item px-0">
+                        <small class="text-muted">{{ work.completed_at|date:"d.m.Y" }}</small>
+                        <p class="mb-1 small">{{ work.title }}</p>
+                        <small class="text-muted">Категория: {{ work.work_category.name }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if completed_works|length > 5 %}
+                <div class="text-center mt-2">
+                    <small class="text-muted">+{{ completed_works|length|add:"-5" }} других работ</small>
+                </div>
+                {% endif %}
+                {% else %}
+                <p class="text-muted mb-0">Нет выполненных работ</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Архивные работы -->
+        {% if archived_works %}
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-archive"></i> Архивные работы ({{ archived_works|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for work in archived_works|slice:":3" %}
+                    <div class="list-group-item px-0">
+                        <small class="text-muted">{{ work.updated_at|date:"d.m.Y" }}</small>
+                        <p class="mb-1 small">{{ work.title }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Быстрые действия -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'add_work' vehicle.id %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-plus-circle"></i> Добавить работу
+                    </a>
+                    <a href="{% url 'add_battery' %}" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-battery"></i> Добавить АКБ
+                    </a>
+                    <a href="{% url 'battery_list' %}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-list"></i> Все АКБ
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'admin:portal_vehicle_change' vehicle.id %}" class="btn btn-outline-secondary btn-sm" target="_blank">
+                        <i class="bi bi-gear"></i> Редактировать в админке
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для установки АКБ -->
+<div class="modal fade" id="installBatteryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Установить АКБ в <span id="slotName"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'install_battery_quick' vehicle.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="slot_number" id="slotNumber">
+
+                    <div class="mb-3">
+                        <label class="form-label">Выберите АКБ:</label>
+                        <select name="battery_id" class="form-select" required>
+                            <option value="">-- Выберите АКБ --</option>
+
+                            <!-- Привязанные АКБ -->
+                            {% for battery in available_batteries %}
+                                {% if battery.status == 'in_storage_linked' %}
+                                    <option value="{{ battery.id }}" class="fw-bold text-success">
+                                        🔄 {{ battery.serial_number }} (привязан) - {{ battery.parameters }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if available_batteries %}
+                            <option disabled>──────────</option>
+                            {% endif %}
+
+                            <!-- АКБ на складе -->
+                            <optgroup label="АКБ на складе">
+                                {% for battery in available_batteries %}
+                                    {% if battery.status == 'in_storage' %}
+                                        <option value="{{ battery.id }}">
+                                            📦 {{ battery.serial_number }} - {{ battery.parameters }} ({{ battery.get_condition_display }})
+                                        </option>
+                                    {% endif %}
+                                {% empty %}
+                                    <option disabled>Нет доступных АКБ на складе</option>
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-success">Установить АКБ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Обработчик для модального окна установки АКБ
+document.addEventListener('DOMContentLoaded', function() {
+    var installBatteryModal = document.getElementById('installBatteryModal');
+    installBatteryModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var slotNumber = button.getAttribute('data-slot-number');
+        var slotName = button.getAttribute('data-slot-name');
+
+        document.getElementById('slotNumber').value = slotNumber;
+        document.getElementById('slotName').textContent = slotName;
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,366 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Дашборд - Status_Tech{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-card {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+        height: 100%;
+    }
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+    }
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0;
+    }
+    .quick-action-btn {
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+    }
+    .quick-action-btn:hover {
+        border-color: #007bff;
+        background-color: #f8f9fa;
+    }
+    .role-badge {
+        font-size: 0.8em;
+        padding: 0.5em 1em;
+    }
+    .work-item {
+        border-left: 4px solid #007bff;
+        padding-left: 15px;
+        margin-bottom: 15px;
+    }
+    .work-item.urgent {
+        border-left-color: #dc3545;
+        background-color: #fff5f5;
+    }
+    .battery-status {
+        font-size: 0.9em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок и приветствие -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">📊 Панель управления</h1>
+                    <p class="text-muted mb-0">
+                        Добро пожаловать, {{ user.get_full_name|default:user.username }}!
+                        <span class="badge {% if user.role == 'DRIVER' %}bg-secondary
+                                         {% elif user.role == 'MECHANIC' %}bg-info
+                                         {% elif user.role == 'ELECTRICIAN' %}bg-warning
+                                         {% elif user.role == 'MANAGER' %}bg-danger
+                                         {% else %}bg-dark{% endif %} role-badge ms-2">
+                            {{ user.get_role_display }}
+                        </span>
+                    </p>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted">Последний вход: {{ user.last_login|date:"d.m.Y H:i"|default:"первый вход" }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Быстрые действия -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h5 class="mb-3">🚀 Быстрые действия</h5>
+            <div class="row g-3">
+                <!-- Общие действия для всех ролей -->
+                <div class="col-md-3 col-6">
+                    <a href="{% url 'vehicle_list' polygon_id=1 vehicle_type_id=1 %}" class="card quick-action-btn text-decoration-none text-dark">
+                        <div class="card-body text-center">
+                            <div class="fs-1">🚛</div>
+                            <div class="fw-bold">Вся техника</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Для водителей и выше -->
+                {% if user.role == 'DRIVER' or user.role == 'MECHANIC' or user.role == 'ELECTRICIAN' or user.role == 'MANAGER' %}
+                <div class="col-md-3 col-6">
+                    <a href="{% url 'battery_list' %}" class="card quick-action-btn text-decoration-none text-dark">
+                        <div class="card-body text-center">
+                            <div class="fs-1">🔋</div>
+                            <div class="fw-bold">Учет АКБ</div>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- Для механиков и выше -->
+                {% if user.role == 'MECHANIC' or user.role == 'ELECTRICIAN' or user.role == 'MANAGER' %}
+                <div class="col-md-3 col-6">
+                    <a href="{% url 'work_create' %}" class="card quick-action-btn text-decoration-none text-dark">
+                        <div class="card-body text-center">
+                            <div class="fs-1">🛠️</div>
+                            <div class="fw-bold">Создать работу</div>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- Для электриков и выше -->
+                {% if user.role == 'ELECTRICIAN' or user.role == 'MANAGER' %}
+                <div class="col-md-3 col-6">
+                    <a href="{% url 'add_battery' %}" class="card quick-action-btn text-decoration-none text-dark">
+                        <div class="card-body text-center">
+                            <div class="fs-1">➕</div>
+                            <div class="fw-bold">Добавить АКБ</div>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- Только для менеджеров -->
+                {% if user.role == 'MANAGER' %}
+                <div class="col-md-3 col-6">
+                    <a href="{% url 'admin_approval_requests' %}" class="card quick-action-btn text-decoration-none text-dark">
+                        <div class="card-body text-center">
+                            <div class="fs-1">👥</div>
+                            <div class="fw-bold">Заявки</div>
+                            {% if pending_registrations %}
+                            <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
+                                {{ pending_registrations }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Контент по ролям -->
+    <div class="row">
+        <!-- Для ВОДИТЕЛЕЙ -->
+        {% if user.role == 'DRIVER' %}
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🚛 Доступная техника</h5>
+                </div>
+                <div class="card-body">
+                    {% if accessible_vehicles %}
+                    <div class="list-group list-group-flush">
+                        {% for vehicle in accessible_vehicles %}
+                        <a href="{% url 'vehicle_detail' vehicle.id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ vehicle.name }}</h6>
+                                <small class="text-muted">{{ vehicle.vehicle_type.name }}</small>
+                            </div>
+                            <p class="mb-1 small text-muted">{{ vehicle.polygon.name }}</p>
+                            <small class="text-{% if vehicle.status == 'active' %}success{% else %}warning{% endif %}">
+                                {{ vehicle.get_status_display }}
+                            </small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">Нет доступной техники</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Для МЕХАНИКОВ -->
+        {% if user.role == 'MECHANIC' %}
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">🛠️ Ожидающие работы</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_works %}
+                    <div class="list-group list-group-flush">
+                        {% for work in pending_works %}
+                        <div class="work-item {% if work in urgent_works %}urgent{% endif %}">
+                            <h6 class="mb-1">{{ work.title }}</h6>
+                            <p class="mb-1 small">{{ work.vehicle.name }} - {{ work.work_category.name }}</p>
+                            <small class="text-muted">
+                                Создана: {{ work.created_at|date:"d.m.Y" }}
+                                {% if work in urgent_works %}
+                                <span class="badge bg-danger ms-2">СРОЧНО</span>
+                                {% endif %}
+                            </small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">Нет ожидающих работ</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Для ЭЛЕКТРИКОВ -->
+        {% if user.role == 'ELECTRICIAN' %}
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">⚡ Электрические работы</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_electrical_works %}
+                    <div class="list-group list-group-flush">
+                        {% for work in pending_electrical_works %}
+                        <a href="{% url 'vehicle_detail' work.vehicle.id %}" class="list-group-item list-group-item-action">
+                            <h6 class="mb-1">{{ work.title }}</h6>
+                            <p class="mb-1 small">{{ work.vehicle.name }}</p>
+                            <small class="text-muted">{{ work.created_at|date:"d.m.Y" }}</small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">Нет ожидающих электрических работ</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">🔋 АКБ требующие внимания</h5>
+                </div>
+                <div class="card-body">
+                    {% if batteries_need_service %}
+                    <div class="list-group list-group-flush">
+                        {% for battery in batteries_need_service %}
+                        <div class="list-group-item">
+                            <h6 class="mb-1">{{ battery.serial_number }}</h6>
+                            <p class="mb-1 small battery-status">
+                                Состояние: <span class="badge
+                                    {% if battery.condition == 'weak' %}bg-warning
+                                    {% elif battery.condition == 'replace' %}bg-danger
+                                    {% else %}bg-info{% endif %}">
+                                    {{ battery.get_condition_display }}
+                                </span>
+                            </p>
+                            {% if battery.vehicle %}
+                            <small class="text-muted">На: {{ battery.vehicle.name }}</small>
+                            {% else %}
+                            <small class="text-muted">На складе</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">Все АКБ в хорошем состоянии</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Для МЕНЕДЖЕРОВ -->
+        {% if user.role == 'MANAGER' %}
+        <!-- Статистика -->
+        <div class="col-12 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">📈 Общая статистика</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="stat-number text-primary">{{ total_vehicles }}</div>
+                            <small class="text-muted">Всего техники</small>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="stat-number text-success">{{ active_vehicles }}</div>
+                            <small class="text-muted">Активная техника</small>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="stat-number text-warning">{{ pending_works_count }}</div>
+                            <small class="text-muted">Ожидающие работы</small>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="stat-number text-info">{{ total_batteries }}</div>
+                            <small class="text-muted">Всего АКБ</small>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="stat-number text-danger">{{ pending_registrations }}</div>
+                            <small class="text-muted">Заявки на регистрацию</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Быстрый доступ к админке -->
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">⚙️ Администрирование</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'admin_approval_requests' %}" class="btn btn-outline-danger btn-lg">
+                            👥 Управление заявками
+                            {% if pending_registrations %}
+                            <span class="badge bg-danger ms-2">{{ pending_registrations }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary btn-lg">📊 Админ-панель Django</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Общая информация для всех -->
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">ℹ️ Системная информация</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Ваша роль:</strong>
+                        <span class="badge {% if user.role == 'DRIVER' %}bg-secondary
+                                         {% elif user.role == 'MECHANIC' %}bg-info
+                                         {% elif user.role == 'ELECTRICIAN' %}bg-warning
+                                         {% elif user.role == 'MANAGER' %}bg-danger
+                                         {% else %}bg-dark{% endif %} ms-2">
+                            {{ user.get_role_display }}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Email:</strong> {{ user.email|default:"не указан" }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Телефон:</strong> {{ user.phone|default:"не указан" }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y" }}
+                    </div>
+                    <hr>
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i>
+                        Для изменения контактной информации обратитесь к администратору.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

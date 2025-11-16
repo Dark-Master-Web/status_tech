@@ -1,0 +1,196 @@
+{
+  "portal_polygon": [
+    {
+      "id": 1,
+      "name": "Пятилетка",
+      "description": "Основной полигон выполнения работ",
+      "is_active": 1,
+      "created_at": "2025-11-15 23:10:45.339952",
+      "updated_at": "2025-11-15 23:10:45.339995"
+    },
+    {
+      "id": 2,
+      "name": "25-й полигон",
+      "description": "запасной полигон выполнения работ",
+      "is_active": 1,
+      "created_at": "2025-11-15 23:11:09.962238",
+      "updated_at": "2025-11-15 23:11:09.962321"
+    }
+  ],
+  "portal_battery": [
+    {
+      "id": 1,
+      "serial_number": "0001",
+      "capacity": 190,
+      "starting_current": 1400,
+      "voltage": 12,
+      "condition": "good",
+      "status": "on_vehicle",
+      "notes": "",
+      "purchase_date": null,
+      "installation_date": "2025-11-16",
+      "created_at": "2025-11-15 23:16:14.007362",
+      "updated_at": "2025-11-16 01:22:08.951268",
+      "vehicle_id": 1
+    }
+  ],
+  "portal_driver": [],
+  "portal_vehicletype": [
+    {
+      "id": 1,
+      "name": "Бульдозеры",
+      "description": "",
+      "created_at": "2025-11-15 23:11:33.594899",
+      "updated_at": "2025-11-15 23:11:33.594967"
+    },
+    {
+      "id": 2,
+      "name": "Погрузчики",
+      "description": "",
+      "created_at": "2025-11-15 23:11:41.812104",
+      "updated_at": "2025-11-15 23:11:41.812147"
+    },
+    {
+      "id": 3,
+      "name": "Белазы",
+      "description": "",
+      "created_at": "2025-11-15 23:12:08.985731",
+      "updated_at": "2025-11-15 23:12:08.985797"
+    },
+    {
+      "id": 4,
+      "name": "Грузовая техника",
+      "description": "Топливозаправщики,Краны,Бортовые Камазы,Вахты,Полувахты",
+      "created_at": "2025-11-15 23:13:05.458562",
+      "updated_at": "2025-11-15 23:13:05.458634"
+    },
+    {
+      "id": 5,
+      "name": "Легковая техника",
+      "description": "Уазы,легковые автомобили",
+      "created_at": "2025-11-15 23:13:35.483130",
+      "updated_at": "2025-11-15 23:13:35.483172"
+    }
+  ],
+  "portal_workcategory": [
+    {
+      "id": 1,
+      "name": "Механика",
+      "description": "Поломки механической части техники",
+      "created_at": "2025-11-15 23:15:14.012823",
+      "updated_at": "2025-11-15 23:15:14.012891"
+    },
+    {
+      "id": 2,
+      "name": "Электрика",
+      "description": "Поломки электрической части техники",
+      "created_at": "2025-11-15 23:15:35.280672",
+      "updated_at": "2025-11-15 23:15:35.280737"
+    }
+  ],
+  "portal_vehiclebatteryslot": [
+    {
+      "id": 1,
+      "slot_number": 1,
+      "installed_at": "2025-11-16 01:22:08.932202",
+      "created_at": "2025-11-15 23:14:37.773587",
+      "updated_at": "2025-11-16 01:22:08.932412",
+      "battery_id": 1,
+      "vehicle_id": 1
+    },
+    {
+      "id": 2,
+      "slot_number": 2,
+      "installed_at": null,
+      "created_at": "2025-11-15 23:14:37.776535",
+      "updated_at": "2025-11-15 23:14:37.776567",
+      "battery_id": null,
+      "vehicle_id": 1
+    }
+  ],
+  "portal_customuser": [
+    {
+      "id": 4,
+      "password": "pbkdf2_sha256$1000000$oJ5XYnekHmudnvPPcReNCJ$vOli6ua6V7cCG7u8xh+NyEu2SaglH0oCQ7/5lSWuv2I=",
+      "last_login": "2025-11-16 02:52:30.710116",
+      "is_superuser": 1,
+      "username": "superadmin",
+      "first_name": "",
+      "last_name": "",
+      "email": "superadmin@example.com",
+      "is_staff": 1,
+      "is_active": 1,
+      "date_joined": "2025-11-16 00:25:15.530025",
+      "role": "MANAGER",
+      "is_approved": 1,
+      "created_at": "2025-11-16 00:25:17.381752",
+      "updated_at": "2025-11-16 00:25:17.381775",
+      "phone_number": null
+    },
+    {
+      "id": 5,
+      "password": "pbkdf2_sha256$1000000$JEzTku52dNMn4S7GIEuvtf$0lSmc7eyz1ki42kDbQOlrOu7SchU9ORB3/aTOqe81cc=",
+      "last_login": null,
+      "is_superuser": 0,
+      "username": "Test1",
+      "first_name": "",
+      "last_name": "",
+      "email": "test1@test.ru",
+      "is_staff": 0,
+      "is_active": 1,
+      "date_joined": "2025-11-16 02:29:10.409189",
+      "role": "manager",
+      "is_approved": 0,
+      "created_at": "2025-11-16 02:29:12.369830",
+      "updated_at": "2025-11-16 02:29:12.369852",
+      "phone_number": ""
+    },
+    {
+      "id": 6,
+      "password": "pbkdf2_sha256$1000000$jL7wmGwoDvgaSWRVOZ4oTv$9Ob8rMpU9p0VTJMOfXSyuaXtAEPM5jRDC6nHV6nSBl4=",
+      "last_login": null,
+      "is_superuser": 0,
+      "username": "TestLogin",
+      "first_name": "",
+      "last_name": "",
+      "email": "test1@test.ru",
+      "is_staff": 0,
+      "is_active": 1,
+      "date_joined": "2025-11-16 02:51:58.768458",
+      "role": "manager",
+      "is_approved": 0,
+      "created_at": "2025-11-16 02:52:00.880561",
+      "updated_at": "2025-11-16 02:52:00.880590",
+      "phone_number": ""
+    }
+  ],
+  "portal_customuser_groups": [],
+  "portal_customuser_user_permissions": [],
+  "portal_work": [],
+  "portal_vehicle": [
+    {
+      "id": 1,
+      "name": "Бульдогер д375",
+      "license_plate": "001",
+      "status": "reserve",
+      "description": "",
+      "created_at": "2025-11-15 23:14:37.768834",
+      "updated_at": "2025-11-15 23:14:37.768892",
+      "day_driver_id": null,
+      "polygon_id": 1,
+      "vehicle_type_id": 1,
+      "battery_slots": 2,
+      "night_driver_id": null
+    }
+  ],
+  "portal_registrationrequest": [
+    {
+      "id": 1,
+      "requested_role": "manager",
+      "created_at": "2025-11-16 02:52:00.883517",
+      "is_processed": 0,
+      "processed_at": null,
+      "user_id": 6
+    }
+  ]
+}

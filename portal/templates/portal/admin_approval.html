@@ -1,0 +1,314 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Управление заявками - Status_Tech{% endblock %}
+
+{% block extra_css %}
+<style>
+    .request-card {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        margin-bottom: 20px;
+    }
+    .request-card:hover {
+        box-shadow: 0 0 15px rgba(0,0,0,0.15);
+    }
+    .request-card.pending {
+        border-left: 5px solid #ffc107;
+    }
+    .request-card.processed {
+        border-left: 5px solid #28a745;
+        opacity: 0.8;
+    }
+    .role-badge {
+        font-size: 0.8em;
+        padding: 0.4em 0.8em;
+    }
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5em;
+        color: white;
+        font-weight: bold;
+    }
+    .action-buttons .btn {
+        margin: 2px;
+    }
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .tab-content {
+        padding: 20px 0;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок и статистика -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">👥 Управление заявками на регистрацию</h1>
+                    <p class="text-muted mb-0">Подтверждение и отклонение запросов на доступ к системе</p>
+                </div>
+                <div class="text-end">
+                    <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-gear"></i> Админ-панель
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ pending_requests.count }}</h3>
+                        <p class="mb-0">Ожидающих заявок</p>
+                    </div>
+                    <div class="fs-1">⏳</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ processed_requests.count }}</h3>
+                        <p class="mb-0">Обработанных заявок</p>
+                    </div>
+                    <div class="fs-1">📋</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ pending_requests.count|add:processed_requests.count }}</h3>
+                        <p class="mb-0">Всего заявок</p>
+                    </div>
+                    <div class="fs-1">📊</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Навигация по вкладкам -->
+    <ul class="nav nav-tabs" id="approvalTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
+                ⏳ Ожидающие
+                {% if pending_requests %}
+                <span class="badge bg-warning ms-1">{{ pending_requests.count }}</span>
+                {% endif %}
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="processed-tab" data-bs-toggle="tab" data-bs-target="#processed" type="button" role="tab">
+                📋 Обработанные
+                {% if processed_requests %}
+                <span class="badge bg-secondary ms-1">{{ processed_requests.count }}</span>
+                {% endif %}
+            </button>
+        </li>
+    </ul>
+
+    <!-- Содержимое вкладок -->
+    <div class="tab-content" id="approvalTabsContent">
+        <!-- Вкладка ожидающих заявок -->
+        <div class="tab-pane fade show active" id="pending" role="tabpanel">
+            {% if pending_requests %}
+                {% for request in pending_requests %}
+                <div class="card request-card pending">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <!-- Аватар и основная информация -->
+                            <div class="col-md-2 text-center">
+                                <div class="user-avatar mx-auto">
+                                    {{ request.user.username|first|upper }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h5 class="card-title mb-1">{{ request.user.username }}</h5>
+                                <p class="card-text mb-1">
+                                    <strong>Email:</strong> {{ request.user.email|default:"не указан" }}<br>
+                                    <strong>Телефон:</strong> {{ request.user.phone|default:"не указан" }}<br>
+                                    <strong>Запрошена роль:</strong>
+                                    <span class="badge
+                                        {% if request.requested_role == 'driver' %}bg-secondary
+                                        {% elif request.requested_role == 'mechanic' %}bg-info
+                                        {% elif request.requested_role == 'electrician' %}bg-warning
+                                        {% elif request.requested_role == 'manager' %}bg-danger
+                                        {% else %}bg-dark{% endif %} role-badge">
+                                        {{ request.get_requested_role_display }}
+                                    </span>
+                                </p>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> Заявка создана: {{ request.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                            </div>
+
+                            <!-- Кнопки действий -->
+                            <div class="col-md-4 text-end action-buttons">
+                                <div class="d-grid gap-2 d-md-block">
+                                    <a href="{% url 'approve_user' request.user.id %}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-check-circle"></i> Подтвердить
+                                    </a>
+                                    <a href="{% url 'reject_user' request.user.id %}" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-x-circle"></i> Отклонить
+                                    </a>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#details{{ request.id }}">
+                                        <i class="bi bi-info-circle"></i> Подробнее
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Дополнительная информация -->
+                        <div class="collapse mt-3" id="details{{ request.id }}">
+                            <div class="card card-body bg-light">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Дата регистрации пользователя:</strong><br>
+                                        {{ request.user.date_joined|date:"d.m.Y H:i" }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Последний вход:</strong><br>
+                                        {{ request.user.last_login|date:"d.m.Y H:i"|default:"еще не входил" }}
+                                    </div>
+                                </div>
+                                {% if request.user.first_name or request.user.last_name %}
+                                <div class="row mt-2">
+                                    <div class="col-12">
+                                        <strong>ФИО:</strong><br>
+                                        {{ request.user.first_name }} {{ request.user.last_name }}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    <h4>Нет ожидающих заявок</h4>
+                    <p class="text-muted">Все заявки обработаны. Новые запросы появятся здесь.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Вкладка обработанных заявок -->
+        <div class="tab-pane fade" id="processed" role="tabpanel">
+            {% if processed_requests %}
+                {% for request in processed_requests %}
+                <div class="card request-card processed">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 text-center">
+                                <div class="user-avatar mx-auto" style="background: linear-gradient(135deg, #868f96 0%, #596164 100%);">
+                                    {{ request.user.username|first|upper }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-8">
+                                <h5 class="card-title mb-1">
+                                    {{ request.user.username }}
+                                    {% if request.user.is_approved %}
+                                    <span class="badge bg-success">Подтвержден</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Отклонен</span>
+                                    {% endif %}
+                                </h5>
+                                <p class="card-text mb-1">
+                                    <strong>Текущая роль:</strong>
+                                    <span class="badge
+                                        {% if request.user.role == 'driver' %}bg-secondary
+                                        {% elif request.user.role == 'mechanic' %}bg-info
+                                        {% elif request.user.role == 'electrician' %}bg-warning
+                                        {% elif request.user.role == 'manager' %}bg-danger
+                                        {% else %}bg-dark{% endif %} role-badge">
+                                        {{ request.user.get_role_display }}
+                                    </span><br>
+                                    <strong>Запрошена была:</strong> {{ request.get_requested_role_display }}<br>
+                                    <strong>Email:</strong> {{ request.user.email|default:"не указан" }}
+                                </p>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> Обработана: {{ request.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                            </div>
+
+                            <div class="col-md-2 text-end">
+                                {% if request.user.is_approved %}
+                                <span class="badge bg-success"><i class="bi bi-check"></i> Активен</span>
+                                {% else %}
+                                <span class="badge bg-danger"><i class="bi bi-x"></i> Отклонен</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-clock-history"></i>
+                    <h4>Нет обработанных заявок</h4>
+                    <p class="text-muted">Обработанные заявки появятся здесь после их подтверждения или отклонения.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Информация для администратора -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h6><i class="bi bi-info-circle"></i> Информация для администратора:</h6>
+                <ul class="mb-0">
+                    <li>При подтверждении заявки пользователю назначается запрошенная роль и предоставляется доступ к системе</li>
+                    <li>При отклонении заявки аккаунт пользователя деактивируется</li>
+                    <li>Все действия логируются в системе</li>
+                    <li>Пользователь получает уведомление о статусе своей заявки при следующем входе</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Автоматическое обновление страницы каждые 30 секунд для новых заявок
+    setTimeout(function() {
+        window.location.reload();
+    }, 30000);
+</script>
+{% endblock %}

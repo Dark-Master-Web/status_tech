@@ -1,0 +1,63 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Изменить статус - {{ work.title }}{% endblock %}
+
+{% block content %}
+<!-- Хлебные крошки -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'polygon_detail' work.vehicle.polygon.id %}">{{ work.vehicle.polygon.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vehicle_list' work.vehicle.polygon.id work.vehicle.vehicle_type.id %}">{{ work.vehicle.vehicle_type.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vehicle_detail' work.vehicle.id %}">{{ work.vehicle.name }}</a></li>
+        <li class="breadcrumb-item active">Изменить статус</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">🔄 Изменить статус работы</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Работа:</strong> {{ work.title }}<br>
+                    <strong>Техника:</strong> {{ work.vehicle.name }}<br>
+                    <strong>Текущий статус:</strong>
+                    <span class="badge {% if work.status == 'pending' %}bg-warning text-dark{% elif work.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                        {{ work.get_status_display }}
+                    </span>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">{{ form.status.label }}</label>
+                        {{ form.status }}
+                        <div class="form-text">
+                            <strong>Необходимая работа</strong> - работа ожидает выполнения<br>
+                            <strong>Выполненная работа</strong> - работа завершена<br>
+                            <strong>В архиве</strong> - работа перемещена в архив
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'vehicle_detail' work.vehicle.id %}" class="btn btn-secondary me-md-2">Отмена</a>
+                        <button type="submit" class="btn btn-warning">Обновить статус</button>
+                    </div>
+                </form>
+
+                {% if work.status == 'pending' %}
+                <hr>
+                <div class="text-center">
+                    <p class="text-muted">Или отметьте работу как выполненную одним кликом:</p>
+                    <a href="{% url 'complete_work' work.id %}" class="btn btn-success">✅ Выполнить работу</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

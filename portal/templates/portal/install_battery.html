@@ -1,0 +1,55 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Установить АКБ - {{ vehicle.name }}{% endblock %}
+
+{% block content %}
+<!-- Хлебные крошки -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'polygon_detail' vehicle.polygon.id %}">{{ vehicle.polygon.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vehicle_list' vehicle.polygon.id vehicle.vehicle_type.id %}">{{ vehicle.vehicle_type.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vehicle_detail' vehicle.id %}">{{ vehicle.name }}</a></li>
+        <li class="breadcrumb-item active">Установить АКБ</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">🔋 Установить АКБ</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Техника:</strong> {{ vehicle.name }}<br>
+                    <strong>Полигон:</strong> {{ vehicle.polygon.name }}
+                </div>
+
+                {% if form.fields.battery.queryset.exists %}
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.battery.id_for_label }}" class="form-label">{{ form.battery.label }}</label>
+                        {{ form.battery }}
+                        <div class="form-text">Выберите АКБ из доступных на складе</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'vehicle_detail' vehicle.id %}" class="btn btn-secondary me-md-2">Отмена</a>
+                        <button type="submit" class="btn btn-warning">Установить АКБ</button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-warning">
+                    <h5>Нет доступных АКБ</h5>
+                    <p>На складе нет свободных АКБ для установки.</p>
+                    <a href="{% url 'add_battery' %}" class="btn btn-primary">Добавить новый АКБ</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

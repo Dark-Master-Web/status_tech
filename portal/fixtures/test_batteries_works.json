@@ -1,0 +1,83 @@
+[
+{
+    "model": "portal.battery",
+    "pk": 1,
+    "fields": {
+        "serial_number": "BAT-001-2024",
+        "capacity": 180,
+        "starting_current": 800,
+        "voltage": 12,
+        "condition": "good",
+        "status": "on_vehicle",
+        "vehicle": 1,
+        "notes": "Новый аккумулятор, установлен в январе",
+        "purchase_date": "2024-01-10",
+        "installation_date": "2024-01-15",
+        "created_at": "2024-01-15T10:00:00Z",
+        "updated_at": "2024-01-15T10:00:00Z"
+    }
+},
+{
+    "model": "portal.battery",
+    "pk": 2,
+    "fields": {
+        "serial_number": "BAT-002-2024",
+        "capacity": 200,
+        "starting_current": 900,
+        "voltage": 12,
+        "condition": "new",
+        "status": "in_storage",
+        "vehicle": null,
+        "notes": "Запасной аккумулятор",
+        "purchase_date": "2024-01-12",
+        "installation_date": null,
+        "created_at": "2024-01-15T10:00:00Z",
+        "updated_at": "2024-01-15T10:00:00Z"
+    }
+},
+{
+    "model": "portal.work",
+    "pk": 1,
+    "fields": {
+        "title": "Замена масла в двигателе",
+        "vehicle": 1,
+        "work_category": 2,
+        "description": "Плановая замена моторного масла и фильтра",
+        "status": "pending",
+        "created_by": null,
+        "created_at": "2024-01-20T10:00:00Z",
+        "completed_at": null,
+        "updated_at": "2024-01-20T10:00:00Z"
+    }
+},
+{
+    "model": "portal.work",
+    "pk": 2,
+    "fields": {
+        "title": "Проверка электросистемы",
+        "vehicle": 1,
+        "work_category": 1,
+        "description": "Диагностика электрической системы и проводки",
+        "status": "pending",
+        "created_by": null,
+        "created_at": "2024-01-18T10:00:00Z",
+        "completed_at": null,
+        "updated_at": "2024-01-18T10:00:00Z"
+    }
+},
+{
+    "model": "portal.work",
+    "pk": 3,
+    "fields": {
+        "title": "Ремонт гидросистемы",
+        "vehicle": 3,
+        "work_category": 2,
+        "description": "Замена уплотнителей в гидроцилиндрах",
+        "status": "completed",
+        "created_by": null,
+        "created_at": "2024-01-10T10:00:00Z",
+        "completed_at": "2024-01-12T14:30:00Z",
+        "updated_at": "2024-01-12T14:30:00Z"
+    }
+}
+]

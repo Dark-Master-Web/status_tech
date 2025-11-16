@@ -1,0 +1,50 @@
+[
+{
+    "model": "portal.vehicle",
+    "pk": 1,
+    "fields": {
+        "name": "Бульдозер CAT D6",
+        "polygon": 1,
+        "vehicle_type": 1,
+        "license_plate": "А123БВ77",
+        "day_driver": 1,
+        "night_driver": 2,
+        "status": "active",
+        "description": "Основной бульдозер для земляных работ",
+        "created_at": "2024-01-15T10:00:00Z",
+        "updated_at": "2024-01-15T10:00:00Z"
+    }
+},
+{
+    "model": "portal.vehicle",
+    "pk": 2,
+    "fields": {
+        "name": "Погрузчик XCMG LW500K",
+        "polygon": 1,
+        "vehicle_type": 2,
+        "license_plate": "В456ГД77",
+        "day_driver": 3,
+        "night_driver": null,
+        "status": "active",
+        "description": "Колесный погрузчик для погрузки щебня",
+        "created_at": "2024-01-15T10:00:00Z",
+        "updated_at": "2024-01-15T10:00:00Z"
+    }
+},
+{
+    "model": "portal.vehicle",
+    "pk": 3,
+    "fields": {
+        "name": "Белаз 7555",
+        "polygon": 2,
+        "vehicle_type": 3,
+        "license_plate": "Е789ЖЗ77",
+        "day_driver": 1,
+        "night_driver": 2,
+        "status": "repair",
+        "description": "Карьерный самосвал 55 тонн",
+        "created_at": "2024-01-15T10:00:00Z",
+        "updated_at": "2024-01-15T10:00:00Z"
+    }
+}
+]
