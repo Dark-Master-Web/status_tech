@@ -32,9 +32,6 @@
                 <ul class="navbar-nav me-auto">
                     {% if user.is_authenticated and user.is_approved %}
                         <!-- Навигация для одобренных пользователей -->
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'dashboard' %}">📊 Дашборд</a>
-                        </li>
 
                         <!-- Меню быстрого доступа -->
                         <li class="nav-item dropdown">

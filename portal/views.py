@@ -19,7 +19,7 @@ def driver_required(view_func):
             return redirect('pending_approval')
         if request.user.role not in ['driver', 'mechanic', 'electrician', 'manager'] and not request.user.is_staff:
             messages.error(request, 'У вас нет прав для доступа к этой странице.')
-            return redirect('dashboard')
+            return redirect('index')
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 
@@ -32,7 +32,7 @@ def mechanic_required(view_func):
             return redirect('pending_approval')
         if request.user.role not in ['mechanic', 'electrician', 'manager'] and not request.user.is_staff:
             messages.error(request, 'У вас нет прав для доступа к этой странице.')
-            return redirect('dashboard')
+            return redirect('index')
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 
@@ -45,7 +45,7 @@ def electrician_required(view_func):
             return redirect('pending_approval')
         if request.user.role not in ['electrician', 'manager'] and not request.user.is_staff:
             messages.error(request, 'У вас нет прав для доступа к этой странице.')
-            return redirect('dashboard')
+            return redirect('index')
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 
@@ -58,7 +58,7 @@ def manager_required(view_func):
             return redirect('pending_approval')
         if request.user.role != 'manager' and not request.user.is_staff:
             messages.error(request, 'У вас нет прав для доступа к этой странице.')
-            return redirect('dashboard')
+            return redirect('index')
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 
@@ -68,7 +68,7 @@ def register(request):
     Регистрация нового пользователя.
     """
     if request.user.is_authenticated:
-        return redirect('dashboard')
+        return redirect('index')
 
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -93,7 +93,7 @@ def custom_login(request):
     Кастомная страница входа в систему.
     """
     if request.user.is_authenticated:
-        return redirect('dashboard')
+        return redirect('index')
 
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -121,23 +121,23 @@ def custom_logout(request):
     messages.info(request, 'Вы успешно вышли из системы.')
     return redirect('login')
 
-
-@login_required
-def dashboard(request):
-    """
-    Главная панель управления после входа.
-    """
-    if not request.user.is_approved:
-        return render(request, 'portal/pending_approval.html')
-
-    context = {'user': request.user}
-
-    context['total_vehicles'] = Vehicle.objects.count()
-    context['active_vehicles'] = Vehicle.objects.filter(status='active').count()
-    context['pending_works_count'] = Work.objects.filter(status='pending').count()
-    context['total_batteries'] = Battery.objects.count()
-
-    return render(request, 'portal/dashboard.html', context)
+# отключение ДАШБОРД
+# @login_required
+# def dashboard(request):
+#     """
+#     Главная панель управления после входа.
+#     """
+#     if not request.user.is_approved:
+#         return render(request, 'portal/pending_approval.html')
+#
+#     context = {'user': request.user}
+#
+#     context['total_vehicles'] = Vehicle.objects.count()
+#     context['active_vehicles'] = Vehicle.objects.filter(status='active').count()
+#     context['pending_works_count'] = Work.objects.filter(status='pending').count()
+#     context['total_batteries'] = Battery.objects.count()
+#
+#     return render(request, 'portal/dashboard.html', context)
 
 
 @login_required
@@ -146,7 +146,7 @@ def pending_approval(request):
     Страница ожидания подтверждения аккаунта.
     """
     if request.user.is_approved:
-        return redirect('dashboard')
+        return redirect('index')
     return render(request, 'portal/pending_approval.html')
 
 

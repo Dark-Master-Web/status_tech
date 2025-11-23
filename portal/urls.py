@@ -4,7 +4,7 @@ from . import views
 urlpatterns = [
     # Основные страницы
     path('', views.index, name='index'),
-    path('dashboard/', views.dashboard, name='dashboard'),
+    # path('dashboard/', views.dashboard, name='dashboard'),   отключение дашборд
 
     # Аутентификация
     path('register/', views.register, name='register'),
